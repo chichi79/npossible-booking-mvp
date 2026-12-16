@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>오후공방 예약</title>
+  <style>
+    :root {
+      --paper: #f3efe6;
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #d9d0c2;
+      --clay: #b84324;
+      --clay-dark: #8d3018;
+      --card: #fffdf8;
+      --ok: #1f6b45;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 440px; margin: 0 auto; padding: 28px 20px 48px; }
+    .kicker { margin: 0; color: var(--clay); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
+    h1 { margin: 8px 0 0; font-size: 32px; line-height: 1.2; letter-spacing: -0.04em; }
+    .lede { margin: 12px 0 0; color: var(--muted); font-size: 16px; }
+    .card {
+      margin-top: 22px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .where { margin: 0; font-size: 14px; }
+    .where b { font-weight: 700; }
+    label { display: block; margin-top: 16px; font-size: 14px; font-weight: 700; }
+    .hint { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 500; }
+    input, textarea {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    .times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .times button {
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .times button[aria-pressed="true"] {
+      border-color: var(--clay);
+      background: #fde8df;
+      color: var(--clay-dark);
+    }
+    .go, .back {
+      display: block;
+      width: 100%;
+      margin-top: 18px;
+      min-height: 52px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--clay);
+      color: #fff;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      line-height: 52px;
+      cursor: pointer;
+    }
+    .go:hover, .back:hover { background: var(--clay-dark); }
+    .error { margin: 12px 0 0; color: var(--clay-dark); font-size: 14px; font-weight: 700; }
+    .ok { margin: 0; color: var(--ok); font-size: 14px; font-weight: 700; }
+    dl { margin: 16px 0 0; }
+    dl div { display: grid; grid-template-columns: 72px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+    dt { color: var(--muted); font-size: 14px; }
+    dd { margin: 0; font-size: 16px; font-weight: 700; }
+    .note { margin-top: 22px; color: var(--muted); font-size: 13px; }
+    .note h2 { margin: 0 0 6px; color: var(--ink); font-size: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section id="intro">
+      <p class="kicker">네이트 검색 · 오후공방</p>
+      <h1>전화 없이, 날짜만 고르면 됩니다</h1>
+      <p class="lede">한 사람이 운영하는 공방입니다. 검색에서 이름을 찾고 들어온 손님이 빈 시간을 직접 고릅니다.</p>
+      <a class="go" href="#book">날짜 고르기</a>
+      <section class="note">
+        <h2>구현 노트</h2>
+        <p>소개와 예약, 확인까지 정적 파일 하나입니다. 만드는 데 약 40분으로 추정합니다. 메일은 보내지 않고, 저장은 이 브라우저의 확인 화면뿐입니다. 운영 비용은 발송 0건입니다.</p>
+      </section>
+    </section>
+
+    <section id="book" class="hidden">
+      <p class="kicker">예약 신청</p>
+      <h1>언제 올까요</h1>
+      <form id="form" class="card" novalidate>
+        <p class="where">네이트 검색 결과의 「오후공방 예약」에서 이어진 화면입니다.</p>
+        <label>날짜
+          <span class="hint">지난 날짜는 고를 수 없습니다.</span>
+          <input id="date" type="date" required />
+        </label>
+        <label>시간
+          <span class="hint">비어 있는 시간만 보여 줍니다. 정원은 시간당 1명입니다.</span>
+        </label>
+        <div class="times" id="times">
+          <button type="button" data-time="10:00">10:00</button>
+          <button type="button" data-time="13:00">13:00</button>
+          <button type="button" data-time="16:00">16:00</button>
+          <button type="button" data-time="19:00">19:00</button>
+        </div>
+        <label>이름
+          <input id="name" type="text" maxlength="40" autocomplete="name" placeholder="홍길동" required />
+        </label>
+        <label>연락처
+          <span class="hint">확인이 필요할 때만 씁니다. 이 화면 밖으로 나가지 않습니다.</span>
+          <input id="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000" required />
+        </label>
+        <label>요청사항
+          <span class="hint">없어도 됩니다.</span>
+          <textarea id="note" maxlength="200" placeholder="예: 두 명이에요"></textarea>
+        </label>
+        <p id="error" class="error" hidden></p>
+        <button class="go" type="submit">신청하기</button>
+      </form>
+    </section>
+
+    <section id="done" class="hidden">
+      <p class="ok">신청을 화면에 남겼습니다</p>
+      <h1>이 내용으로 받았습니다</h1>
+      <div class="card">
+        <dl>
+          <div><dt>날짜</dt><dd id="out-date"></dd></div>
+          <div><dt>시간</dt><dd id="out-time"></dd></div>
+          <div><dt>이름</dt><dd id="out-name"></dd></div>
+          <div><dt>연락처</dt><dd id="out-phone"></dd></div>
+          <div><dt>요청</dt><dd id="out-note"></dd></div>
+        </dl>
+      </div>
+      <p class="lede">메일은 보내지 않았습니다. 서버에 저장하지 않았고, 운영 비용은 발송 0건입니다.</p>
+      <a class="back" href="#intro">처음으로</a>
+    </section>
+  </main>
+  <script>
+    var time = "";
+    var dateInput = document.getElementById("date");
+    var today = new Date();
+    var month = String(today.getMonth() + 1).padStart(2, "0");
+    var day = String(today.getDate()).padStart(2, "0");
+    dateInput.min = today.getFullYear() + "-" + month + "-" + day;
+
+    function show(id) {
+      ["intro", "book", "done"].forEach(function (key) {
+        document.getElementById(key).classList.toggle("hidden", key !== id);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function route() {
+      var hash = location.hash || "#intro";
+      if (hash === "#book") show("book");
+      else if (hash === "#done") show("done");
+      else show("intro");
+    }
+
+    document.getElementById("times").addEventListener("click", function (event) {
+      var button = event.target.closest("button");
+      if (!button) return;
+      time = button.getAttribute("data-time");
+      document.querySelectorAll(".times button").forEach(function (el) {
+        el.setAttribute("aria-pressed", el === button ? "true" : "false");
+      });
+    });
+
+    document.getElementById("form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var name = document.getElementById("name").value.trim();
+      var phone = document.getElementById("phone").value.trim();
+      var when = dateInput.value;
+      var note = document.getElementById("note").value.trim();
+      var error = document.getElementById("error");
+      var digits = phone.replace(/\D/g, "");
+      if (!when || !time || !name || digits.length < 8) {
+        error.hidden = false;
+        error.textContent = !when ? "날짜를 골라 주세요." : !time ? "시간을 골라 주세요." : !name ? "이름을 적어 주세요." : "연락처 숫자를 8자리 이상 적어 주세요.";
+        return;
+      }
+      error.hidden = true;
+      document.getElementById("out-date").textContent = when;
+      document.getElementById("out-time").textContent = time;
+      document.getElementById("out-name").textContent = name;
+      document.getElementById("out-phone").textContent = phone;
+      document.getElementById("out-note").textContent = note || "없음";
+      location.hash = "#done";
+    });
+
+    window.addEventListener("hashchange", route);
+    route();
+  </script>
+</body>
+</html>
